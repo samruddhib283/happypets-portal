@@ -1,0 +1,9 @@
+backend/target/
+*.jar
+.idea/
+*.iml
+frontend/node_modules/
+frontend/dist/
+.env
+.vscode/
+.DS_Store
