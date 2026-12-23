@@ -7,3 +7,6 @@ frontend/dist/
 .env
 .vscode/
 .DS_Store
+
+# Local secrets (do NOT commit)
+backend/src/main/resources/application-local.properties
