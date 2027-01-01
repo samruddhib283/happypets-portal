@@ -1,36 +1,18 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Navbar from "./components/Navbar";
 import Login from "./pages/Login";
+import Register from "./pages/Register";
+import OwnerDashboard from "./pages/OwnerDashboard";
+import CaretakerDashboard from "./pages/CaretakerDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 
-// Temporary Phase 3A shell so we can test login/logout right away
-function TempDashboard({ title }) {
-  const { user, isAuthenticated, logout } = useAuth();
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
+function DashboardLayout({ children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-md border border-slate-200 p-8 text-center">
-        <span className="inline-block rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 mb-3">
-          {user.role}
-        </span>
-        <h1 className="text-2xl font-bold text-slate-800">{title}</h1>
-        <p className="text-sm text-slate-600 mt-2">
-          Signed in as <span className="font-semibold">{user.fullName}</span> (
-          {user.email})
-        </p>
-        <p className="text-xs text-slate-400 mt-1">
-          User ID: {user.userId} · Temporary Phase 3A shell
-        </p>
-        <button
-          onClick={logout}
-          className="mt-6 w-full rounded-lg bg-slate-800 py-2.5 text-sm font-semibold text-white hover:bg-slate-900 transition"
-        >
-          Sign Out
-        </button>
-      </div>
+    <div className="min-h-screen bg-slate-50">
+      <Navbar />
+      <main>{children}</main>
     </div>
   );
 }
@@ -42,17 +24,36 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route
             path="/admin"
-            element={<TempDashboard title="Admin Dashboard" />}
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN"]}>
+                <DashboardLayout>
+                  <AdminDashboard />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/caretaker"
-            element={<TempDashboard title="Caretaker Dashboard" />}
+            element={
+              <ProtectedRoute allowedRoles={["CARETAKER", "ADMIN"]}>
+                <DashboardLayout>
+                  <CaretakerDashboard />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/owner"
-            element={<TempDashboard title="Owner Dashboard" />}
+            element={
+              <ProtectedRoute allowedRoles={["OWNER", "ADMIN"]}>
+                <DashboardLayout>
+                  <OwnerDashboard />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }
           />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
